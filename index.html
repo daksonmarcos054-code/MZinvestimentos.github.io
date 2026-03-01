@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MZinvestimentos</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080808;--s1:#0f0f0f;--s2:#161616;--s3:#1e1e1e;--border:#2a2a2a;--gold:#F5C518;--gdim:rgba(245,197,24,0.12);--white:#FFF;--muted:#7a7a7a;--muted2:#555;--text:#e0e0e0;--green:#00C896;--red:#FF4D4D;--orange:#FF8C00;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;}
+h1,h2,h3,h4,.logo-text{font-family:'Outfit',sans-serif;}
+.app{max-width:430px;margin:0 auto;min-height:100vh;position:relative;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;animation:fu .32s cubic-bezier(.22,.68,0,1.2);}
+@keyframes fu{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+.content{flex:1;overflow-y:auto;padding-bottom:92px;}
+.content::-webkit-scrollbar{display:none;}
+.topbar{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(8,8,8,0.94);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+.lw{display:flex;align-items:center;gap:9px;}
+.lm{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#F5C518,#FF8C00);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:0.9rem;color:#000;box-shadow:0 0 16px rgba(245,197,24,0.35);flex-shrink:0;position:relative;overflow:hidden;}
+.lm::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.18) 50%,transparent 60%);animation:sh 3s infinite;}
+@keyframes sh{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.lt{font-family:'Outfit',sans-serif;font-weight:800;font-size:1rem;letter-spacing:-0.3px;color:var(--white);}
+.lt span{color:var(--gold);}
+.topbal{display:none;align-items:center;background:var(--s3);border:1px solid var(--border);border-radius:10px;padding:5px 11px;}
+.topbal.show{display:flex;}
+.tb-lbl{font-size:0.65rem;color:var(--muted);display:block;}
+.tb-amt{font-family:'Outfit',sans-serif;font-weight:800;font-size:0.82rem;color:var(--gold);}
+.bnav{display:none;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(12,12,12,0.98);backdrop-filter:blur(24px);border-top:1px solid var(--border);flex-direction:row;align-items:center;justify-content:space-around;padding:8px 0 20px;z-index:200;}
+.bnav.show{display:flex;}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 10px;color:var(--muted2);font-size:0.65rem;font-family:'Outfit',sans-serif;font-weight:700;transition:color .2s;}
+.bni svg{width:21px;height:21px;}
+.bni.on{color:var(--gold);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700;transition:all .18s;text-decoration:none;white-space:nowrap;}
+.btn:active{transform:scale(0.96);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#FF8C00);color:#000;border-radius:14px;padding:14px 22px;font-size:0.93rem;box-shadow:0 4px 22px rgba(245,197,24,0.28);}
+.btn-ghost{background:transparent;color:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:13px 22px;font-size:0.93rem;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.btn-full{width:100%;}
+.btn-sm{padding:9px 15px;font-size:0.78rem;border-radius:10px;}
+.fg{margin-bottom:15px;}
+.fg label{display:block;font-size:0.72rem;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:0.4px;text-transform:uppercase;}
+input[type=text],input[type=email],input[type=password],input[type=tel]{width:100%;padding:13px 14px;background:var(--s2);border:1.5px solid var(--border);border-radius:12px;color:var(--white);font-size:0.93rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gdim);}
+.ferr{font-size:0.73rem;color:var(--red);margin-top:4px;}
+.ierr{border-color:var(--red)!important;}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--s3);border:1px solid var(--border);color:var(--white);padding:10px 18px;border-radius:12px;font-size:0.84rem;opacity:0;transition:all .28s;z-index:9999;max-width:88%;text-align:center;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:var(--green);color:var(--green);}
+.toast.err{border-color:var(--red);color:var(--red);}
+.toast.info{border-color:var(--gold);color:var(--gold);}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.78);display:none;align-items:flex-end;justify-content:center;z-index:500;}
+.overlay.on{display:flex;}
+.modal{background:var(--s1);border-radius:22px 22px 0 0;border-top:1px solid var(--border);padding:22px;width:100%;max-width:430px;animation:su .3s cubic-bezier(.22,.68,0,1.1);}
+@keyframes su{from{transform:translateY(100%);}to{transform:none;}}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.mh h3{font-size:1rem;}
+.mx{cursor:pointer;color:var(--muted);font-size:1.2rem;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--s3);}
+/* HERO */
+.hero{padding:30px 22px 0;flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.hg{position:absolute;top:-60px;right:-60px;width:260px;height:260px;background:radial-gradient(circle,rgba(245,197,24,0.13) 0%,transparent 70%);border-radius:50%;pointer-events:none;animation:flt 5s ease-in-out infinite;}
+.hg2{position:absolute;bottom:-40px;left:-40px;width:190px;height:190px;background:radial-gradient(circle,rgba(0,200,150,0.06) 0%,transparent 70%);border-radius:50%;pointer-events:none;animation:flt 7s ease-in-out infinite reverse;}
+@keyframes flt{0%,100%{transform:translateY(0);}50%{transform:translateY(-13px);}}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--gdim);border:1px solid rgba(245,197,24,0.28);color:var(--gold);border-radius:100px;padding:5px 12px;font-size:0.72rem;font-weight:700;margin-bottom:16px;font-family:'Outfit',sans-serif;}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pu 1.4s infinite;}
+@keyframes pu{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.35;transform:scale(0.65);}}
+.htitle{font-size:2.45rem;font-weight:900;line-height:1.05;letter-spacing:-1.4px;color:var(--white);margin-bottom:13px;}
+.htitle .g{color:var(--gold);}
+.hsub{font-size:0.93rem;color:var(--muted);line-height:1.65;margin-bottom:26px;max-width:300px;}
+.hbtns{display:flex;flex-direction:column;gap:9px;margin-bottom:30px;}
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.sb{padding:17px 10px;text-align:center;border-right:1px solid var(--border);}
+.sb:last-child{border-right:none;}
+.sbv{font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:900;color:var(--gold);}
+.sbl{font-size:0.67rem;color:var(--muted);margin-top:2px;}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 22px 22px;}
+.tc{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:14px;position:relative;overflow:hidden;}
+.tc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);}
+.tc-ico{font-size:1.2rem;margin-bottom:6px;}
+.tc-h{font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;color:var(--white);margin-bottom:3px;}
+.tc-p{font-size:0.7rem;color:var(--muted);line-height:1.5;}
+.how{padding:0 22px 22px;}
+.sh{font-family:'Outfit',sans-serif;font-size:1rem;font-weight:800;margin-bottom:13px;color:var(--white);}
+.step{display:flex;gap:12px;margin-bottom:13px;align-items:flex-start;}
+.snum{width:28px;height:28px;border-radius:50%;background:var(--gdim);border:1px solid rgba(245,197,24,0.28);color:var(--gold);font-family:'Outfit',sans-serif;font-weight:800;font-size:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.si{flex:1;}
+.st{font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;color:var(--white);margin-bottom:2px;}
+.sd{font-size:0.76rem;color:var(--muted);line-height:1.5;}
+.foot{text-align:center;padding:22px 22px 30px;border-top:1px solid var(--border);}
+.fl{display:flex;justify-content:center;gap:16px;margin-bottom:9px;}
+.fl a{font-size:0.73rem;color:var(--muted);cursor:pointer;}
+.fl a:hover{color:var(--gold);}
+.risk{font-size:0.69rem;color:var(--muted2);line-height:1.55;background:rgba(255,255,255,0.02);border-radius:8px;padding:8px 11px;}
+/* AUTH */
+.aw{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 22px 30px;}
+.al{text-align:center;margin-bottom:24px;padding-top:10px;}
+.al .lm{width:48px;height:48px;margin:0 auto 9px;border-radius:14px;font-size:1.3rem;}
+.al p{color:var(--muted);font-size:0.83rem;margin-top:4px;}
+.acard{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:24px 20px;}
+.acard h2{font-size:1.25rem;font-weight:800;margin-bottom:4px;}
+.acard .sub{color:var(--muted);font-size:0.8rem;margin-bottom:20px;line-height:1.5;}
+.afoot{text-align:center;margin-top:16px;font-size:0.82rem;color:var(--muted);}
+.afoot a{color:var(--gold);cursor:pointer;font-weight:600;}
+/* DASH */
+.dh{padding:20px 18px 16px;background:linear-gradient(160deg,#0e0e00,#0c0c0c);border-bottom:1px solid var(--border);}
+.dg{font-size:0.8rem;color:var(--muted);}
+.dn{font-size:1.2rem;font-weight:800;color:var(--white);margin-top:2px;}
+.balcard{margin:16px 18px 0;background:linear-gradient(135deg,#191300,#0d0d0d);border:1px solid rgba(245,197,24,0.26);border-radius:18px;padding:20px;position:relative;overflow:hidden;}
+.balcard::before{content:'';position:absolute;top:-45px;right:-45px;width:160px;height:160px;background:radial-gradient(circle,rgba(245,197,24,0.09) 0%,transparent 70%);border-radius:50%;}
+.bl{font-size:0.73rem;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;font-weight:600;}
+.ba{font-size:1.9rem;font-weight:900;color:var(--gold);margin:4px 0 3px;letter-spacing:-1px;}
+.bn{font-size:0.73rem;color:var(--muted);}
+.qag{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 18px 0;}
+.qab{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:13px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.qab:hover{border-color:var(--gold);background:var(--gdim);}
+.qi{font-size:1.2rem;margin-bottom:4px;}
+.ql{font-family:'Outfit',sans-serif;font-size:0.68rem;font-weight:700;color:var(--text);}
+.stitle{padding:16px 18px 7px;font-family:'Outfit',sans-serif;font-size:0.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+.ait{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #191919;}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.adot.waiting{background:var(--orange);}
+.adot.pending{background:var(--gold);}
+.adot.approved{background:var(--green);}
+.adot.rejected{background:var(--red);}
+.ai{flex:1;}
+.att{font-size:0.85rem;font-weight:500;}
+.as{font-size:0.71rem;color:var(--muted);margin-top:2px;}
+.empty{padding:32px 18px;text-align:center;color:var(--muted);font-size:0.83rem;line-height:1.7;}
+.empty .big{font-size:1.8rem;margin-bottom:7px;}
+/* PRICING */
+.dbanner{margin:0 18px 13px;background:linear-gradient(135deg,rgba(245,197,24,0.11),rgba(255,140,0,0.05));border:1px solid rgba(245,197,24,0.28);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:11px;}
+.dbadge{background:var(--gold);color:#000;font-family:'Outfit',sans-serif;font-weight:900;font-size:0.95rem;padding:5px 10px;border-radius:7px;white-space:nowrap;}
+.dtxt{font-size:0.8rem;color:var(--text);line-height:1.45;}
+.plist{padding:0 18px;display:flex;flex-direction:column;gap:10px;}
+.pc{background:var(--s1);border:1px solid var(--border);border-radius:15px;padding:16px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+.pc:hover{transform:translateY(-1px);}
+.pc.hot{border-color:rgba(245,197,24,0.38);background:linear-gradient(135deg,#121000,#0e0e0e);}
+.htag{position:absolute;top:0;right:0;background:linear-gradient(135deg,var(--gold),#FF8C00);color:#000;font-family:'Outfit',sans-serif;font-weight:800;font-size:0.65rem;padding:4px 12px;border-radius:0 15px 0 11px;}
+.pr1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px;}
+.piv{font-size:1.28rem;font-weight:900;color:var(--white);}
+.piv small{font-size:0.68rem;color:var(--muted);font-family:'Barlow',sans-serif;font-weight:400;display:block;margin-top:2px;}
+.dv{text-align:right;}
+.dv .nw{font-family:'Outfit',sans-serif;font-weight:800;font-size:0.84rem;color:var(--gold);}
+.dv .dl{font-size:0.62rem;color:var(--muted);margin-top:1px;}
+.pret{display:flex;align-items:center;justify-content:space-between;background:rgba(0,200,150,0.06);border:1px solid rgba(0,200,150,0.14);border-radius:9px;padding:8px 12px;margin-bottom:12px;}
+.prl{font-size:0.74rem;color:var(--muted);}
+.prv{font-family:'Outfit',sans-serif;font-weight:800;font-size:0.98rem;color:var(--green);}
+/* DEPOSIT */
+.mcard{background:var(--s2);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:all .2s;}
+.mcard.on{border-color:var(--gold);background:rgba(245,197,24,0.04);}
+.mr{display:flex;align-items:center;gap:11px;}
+.mi{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:800;font-size:0.95rem;flex-shrink:0;}
+.mn{font-family:'Outfit',sans-serif;font-weight:700;font-size:0.88rem;}
+.mm{font-size:0.76rem;color:var(--muted);margin-top:2px;}
+.mc2{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.6rem;transition:all .2s;flex-shrink:0;}
+.mcard.on .mc2{background:var(--gold);border-color:var(--gold);color:#000;}
+.upzone{border:2px dashed var(--border);border-radius:13px;padding:26px 14px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:13px;position:relative;overflow:hidden;}
+.upzone:hover{border-color:var(--gold);}
+.upzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.ui{font-size:1.7rem;margin-bottom:6px;}
+.ut{font-size:0.8rem;color:var(--muted);line-height:1.6;}
+.ut strong{color:var(--gold);}
+#up-prev{max-width:100%;border-radius:9px;margin-top:9px;display:none;}
+.waitmsg{display:none;background:rgba(245,197,24,0.07);border:1px solid rgba(245,197,24,0.22);border-radius:11px;padding:14px 15px;margin-top:11px;text-align:center;font-weight:700;color:var(--gold);font-size:0.88rem;line-height:1.65;}
+.waitmsg .ws{font-size:0.75rem;color:var(--muted);font-weight:400;margin-top:3px;}
+/* WITHDRAWAL */
+.winfo{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:14px;}
+.wir{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.wir:last-child{margin-bottom:0;}
+.wlbl{font-size:0.75rem;color:var(--muted);}
+.wval{font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;color:var(--white);}
+.wval.g{color:var(--gold);}
+.waitw{display:none;background:rgba(0,200,150,0.06);border:1px solid rgba(0,200,150,0.18);border-radius:11px;padding:14px 15px;margin-top:11px;text-align:center;font-weight:700;color:var(--green);font-size:0.85rem;line-height:1.65;}
+/* ADMIN */
+.abadge{margin:14px 18px;padding:10px 13px;background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.18);border-radius:11px;display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--gold);font-weight:600;font-family:'Outfit',sans-serif;}
+.atabs{display:flex;margin:0 18px 12px;background:var(--s2);border-radius:11px;padding:4px;gap:3px;}
+.atab{flex:1;padding:7px;text-align:center;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.75rem;color:var(--muted);transition:all .2s;}
+.atab.on{background:var(--s3);color:var(--gold);}
+.rcard{margin:0 18px 10px;background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:15px;}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;}
+.ru{font-family:'Outfit',sans-serif;font-weight:700;font-size:0.87rem;}
+.rm{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+.badge{padding:3px 9px;border-radius:100px;font-size:0.65rem;font-weight:800;font-family:'Outfit',sans-serif;}
+.bp{background:rgba(245,197,24,0.1);color:var(--gold);}
+.bw{background:rgba(255,140,0,0.1);color:var(--orange);}
+.bap{background:rgba(0,200,150,0.1);color:var(--green);}
+.br{background:rgba(255,77,77,0.1);color:var(--red);}
+.rd{font-size:0.77rem;color:var(--muted);margin-bottom:10px;line-height:1.6;}
+.rac{display:flex;gap:7px;}
+.bok{background:rgba(0,200,150,0.1);color:var(--green);border:1px solid rgba(0,200,150,0.22);font-family:'Outfit',sans-serif;font-weight:700;padding:7px 13px;border-radius:8px;cursor:pointer;font-size:0.75rem;transition:all .2s;}
+.bok:hover{background:var(--green);color:#000;}
+.bno{background:rgba(255,77,77,0.08);color:var(--red);border:1px solid rgba(255,77,77,0.22);font-family:'Outfit',sans-serif;font-weight:700;padding:7px 13px;border-radius:8px;cursor:pointer;font-size:0.75rem;transition:all .2s;}
+.bno:hover{background:var(--red);color:#fff;}
+.pad{padding:0 18px;}
+.stitle2{font-family:'Outfit',sans-serif;font-size:0.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+.sec-title{padding:16px 18px 8px;font-family:'Outfit',sans-serif;font-size:0.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+</style>
+</head>
+<body>
+<div class="app" id="APP">
+<!-- LANDING -->
+<div class="screen active" id="s-land">
+  <div class="topbar">
+    <div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div>
+    <button class="btn btn-ghost btn-sm" onclick="go('login')">Entrar</button>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <div class="hg"></div><div class="hg2"></div>
+      <div class="pill"><span class="pdot"></span>Plataforma Certificada em Moçambique</div>
+      <h1 class="htitle">Faça o seu<br>dinheiro<br><span class="g">trabalhar</span><br>por si</h1>
+      <p class="hsub">Investimentos seguros com retornos de até 900%. Transparência total, tecnologia avançada e suporte dedicado.</p>
+      <div class="hbtns">
+        <button class="btn btn-gold btn-full" onclick="go('register')">🚀 Abrir Conta Grátis</button>
+        <button class="btn btn-ghost btn-full" onclick="go('login')">Já tenho conta</button>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="sb"><div class="sbv">900%</div><div class="sbl">Retorno Máx.</div></div>
+      <div class="sb"><div class="sbv">15K+</div><div class="sbl">Investidores</div></div>
+      <div class="sb"><div class="sbv">100MT</div><div class="sbl">Mínimo</div></div>
+    </div>
+    <div style="padding:22px 22px 14px;"><div style="font-family:Outfit,sans-serif;font-size:0.95rem;font-weight:800;color:var(--white);margin-bottom:13px;">Por que escolher a MZinvestimentos?</div></div>
+    <div class="tgrid">
+      <div class="tc"><div class="tc-ico">🔐</div><div class="tc-h">Plataforma Segura</div><div class="tc-p">Dados e fundos protegidos com criptografia de nível bancário.</div></div>
+      <div class="tc"><div class="tc-ico">📈</div><div class="tc-h">Altos Retornos</div><div class="tc-p">Estratégias com retornos comprovados de até 900%.</div></div>
+      <div class="tc"><div class="tc-ico">⚡</div><div class="tc-h">Pagamentos Rápidos</div><div class="tc-p">Levantamentos em 24h direto no seu M-Pesa.</div></div>
+      <div class="tc"><div class="tc-ico">🤝</div><div class="tc-h">Suporte 24/7</div><div class="tc-p">Equipa dedicada disponível a qualquer momento.</div></div>
+    </div>
+    <div class="how">
+      <div class="sh">Como geramos os seus retornos</div>
+      <div class="step"><div class="snum">1</div><div class="si"><div class="st">Depósito Inicial</div><div class="sd">Investe entre 100 MT e 10.000 MT via Vodacom ou Movitel M-Pesa.</div></div></div>
+      <div class="step"><div class="snum">2</div><div class="si"><div class="st">Aplicação em Mercados</div><div class="sd">Capital aplicado em forex, cripto e mercados emergentes africanos.</div></div></div>
+      <div class="step"><div class="snum">3</div><div class="si"><div class="st">Geração de Retornos</div><div class="sd">Algoritmos de trading maximizam lucros com gestão de risco rigorosa.</div></div></div>
+      <div class="step"><div class="snum">4</div><div class="si"><div class="st">Levantamento Fácil</div><div class="sd">Solicite na app e receba direto no M-Pesa.</div></div></div>
+    </div>
+    <div class="foot">
+      <div class="fl"><a onclick="openM('terms')">Termos e Condições</a><a onclick="openM('privacy')">Política de Privacidade</a></div>
+      <div class="risk">⚠️ Aviso de Risco: Investimentos envolvem risco de perda de capital. Invista apenas o que pode perder.</div>
+    </div>
+  </div>
+</div>
+<!-- REGISTER -->
+<div class="screen" id="s-register">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><button class="btn btn-ghost btn-sm" onclick="go('land')">← Voltar</button></div>
+  <div class="content">
+    <div class="aw">
+      <div class="al"><div class="lm">MZ</div><p>Crie a sua conta em segundos</p></div>
+      <div class="acard">
+        <h2>Criar Conta</h2><p class="sub">Junte-se a mais de 15.000 investidores em Moçambique</p>
+        <form onsubmit="doReg(event)">
+          <div class="fg"><label>Nome Completo</label><input type="text" id="rn" placeholder="Ex: João Machava"><div class="ferr" id="ern"></div></div>
+          <div class="fg"><label>Email</label><input type="email" id="re" placeholder="joao@exemplo.com"><div class="ferr" id="ere"></div></div>
+          <div class="fg"><label>Senha (mínimo 6 caracteres)</label><input type="password" id="rp" placeholder="••••••••"><div class="ferr" id="erp"></div></div>
+          <button type="submit" class="btn btn-gold btn-full">Criar Conta →</button>
+        </form>
+      </div>
+      <div class="afoot">Já tem conta? <a onclick="go('login')">Entrar aqui</a></div>
+    </div>
+  </div>
+</div>
+<!-- LOGIN -->
+<div class="screen" id="s-login">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><button class="btn btn-ghost btn-sm" onclick="go('land')">← Voltar</button></div>
+  <div class="content">
+    <div class="aw">
+      <div class="al"><div class="lm">MZ</div><p>Bem-vindo de volta</p></div>
+      <div class="acard">
+        <h2>Iniciar Sessão</h2><p class="sub">Acesse a sua conta e gerencie os seus investimentos</p>
+        <form onsubmit="doLog(event)">
+          <div class="fg"><label>Email</label><input type="email" id="le" placeholder="joao@exemplo.com"><div class="ferr" id="ele"></div></div>
+          <div class="fg"><label>Senha</label><input type="password" id="lp" placeholder="••••••••"><div class="ferr" id="elp"></div></div>
+          <button type="submit" class="btn btn-gold btn-full">Entrar →</button>
+        </form>
+      </div>
+      <div class="afoot">Não tem conta? <a onclick="go('register')">Criar agora</a></div>
+    </div>
+  </div>
+</div>
+<!-- DASHBOARD -->
+<div class="screen" id="s-dash">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><div class="topbal show" id="tb1"><div><div class="tb-lbl">Saldo</div><span class="tb-amt" id="tb1a">0 MT</span></div></div></div>
+  <div class="content">
+    <div class="dh"><div class="dg">Bem-vindo de volta 👋</div><div class="dn" id="d-name">–</div></div>
+    <div class="balcard"><div class="bl">Saldo Disponível</div><div class="ba" id="d-bal">0 MT</div><div class="bn">💡 Deposite para começar a investir</div></div>
+    <div class="qag">
+      <div class="qab" onclick="goDash('deposit')"><div class="qi">💳</div><div class="ql">Depositar</div></div>
+      <div class="qab" onclick="goDash('with')"><div class="qi">💸</div><div class="ql">Levantar</div></div>
+      <div class="qab" onclick="goDash('pricing')"><div class="qi">📊</div><div class="ql">Planos</div></div>
+    </div>
+    <div class="stitle">Atividade Recente</div>
+    <div id="act-list"><div class="empty"><div class="big">📭</div>Nenhuma atividade ainda.<br>Faça o seu primeiro depósito!</div></div>
+    <div class="foot" style="margin-top:8px;"><div class="fl"><a onclick="openM('terms')">Termos</a><a onclick="openM('privacy')">Privacidade</a></div><div class="risk">⚠️ Investimentos envolvem risco de perda de capital.</div></div>
+  </div>
+</div>
+<!-- PRICING -->
+<div class="screen" id="s-pricing">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><div class="topbal show" id="tb2"><div><div class="tb-lbl">Saldo</div><span class="tb-amt" id="tb2a">0 MT</span></div></div></div>
+  <div class="content">
+    <div style="padding:20px 18px 12px;"><h2 style="font-size:1.35rem;font-weight:900;margin-bottom:4px;">Planos de Investimento</h2><p style="font-size:0.82rem;color:var(--muted);">Retorno de 900% sobre o valor investido</p></div>
+    <div class="dbanner"><div class="dbadge">-25%</div><div class="dtxt"><strong>Promoção activa!</strong><br>25% de desconto no valor de entrada</div></div>
+    <div class="plist" id="plist"></div>
+    <div class="foot" style="margin-top:18px;"><div class="risk">⚠️ Investimentos envolvem risco de perda de capital.</div></div>
+  </div>
+</div>
+<!-- DEPOSIT -->
+<div class="screen" id="s-deposit">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><div class="topbal show" id="tb3"><div><div class="tb-lbl">Saldo</div><span class="tb-amt" id="tb3a">0 MT</span></div></div></div>
+  <div class="content">
+    <div style="padding:20px 18px 12px;"><h2 style="font-size:1.35rem;font-weight:900;margin-bottom:4px;">Fazer Depósito</h2><p style="font-size:0.82rem;color:var(--muted);">Deve enviar o valor para esse numero escolher o método e enviar o comprovativo</p></div>
+    <div class="pad">
+      <div class="sec-title" style="padding:0 0 9px;">MÉTODO DE PAGAMENTO</div>
+      <div class="mcard on" id="mc-v" onclick="selMeth('v')"><div class="mr"><div class="mi" style="background:rgba(255,80,0,0.1);color:#FF5722;">V</div><div style="flex:1;"><div class="mn">Vodacom M-Pesa</div><div class="mm">📱 858 058 303</div></div><div class="mc2" id="ck-v">✓</div></div></div>
+      <div class="mcard" id="mc-m" onclick="selMeth('m')"><div class="mr"><div class="mi" style="background:rgba(30,100,255,0.08);color:#4488FF;">M</div><div style="flex:1;"><div class="mn">Movitel E-mola</div><div class="mm">📱861847723 </div></div><div class="mc2" id="ck-m"></div></div></div>
+      <div class="sec-title" style="padding:14px 0 9px;">COMPROVATIVO DE PAGAMENTO</div>
+      <div class="upzone"><input type="file" accept="image/*" onchange="handleUp(this)"><div class="ui" id="up-ico">📎</div><div class="ut" id="up-txt">Toque para <strong>selecionar imagem</strong><br>ou fotografe o comprovativo</div><img id="up-prev" alt=""></div>
+      <button class="btn btn-gold btn-full" style="margin-bottom:11px;" onclick="sendDep()">Enviar Comprovativo</button>
+      <div class="waitmsg" id="dep-wait">⏳ Aguarde 1h para receber o retorno<div class="ws">O seu comprovativo foi recebido e está a ser processado.</div></div>
+    </div>
+    <div class="foot" style="margin-top:18px;"><div class="risk">⚠️ Investimentos envolvem risco de perda de capital.</div></div>
+  </div>
+</div>
+<!-- WITHDRAWAL -->
+<div class="screen" id="s-with">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><div class="topbal show" id="tb4"><div><div class="tb-lbl">Saldo</div><span class="tb-amt" id="tb4a">0 MT</span></div></div></div>
+  <div class="content">
+    <div style="padding:20px 18px 12px;"><h2 style="font-size:1.35rem;font-weight:900;margin-bottom:4px;">Solicitar Levantamento</h2><p style="font-size:0.82rem;color:var(--muted);">Preencha os dados para solicitar o seu levantamento</p></div>
+    <div class="pad">
+      <div class="winfo"><div class="wir"><span class="wlbl">Saldo disponível</span><span class="wval g" id="wbal">0 MT</span></div><div class="wir"><span class="wlbl">Tempo de processamento</span><span class="wval">Até 24 horas</span></div></div>
+      <form onsubmit="sendWith(event)">
+        <div class="fg"><label>Número que vai receber o dinheiro</label><input type="tel" id="wnum" placeholder="Ex: 84 000 0000" maxlength="15"><div class="ferr" id="ewnum"></div></div>
+        <div class="fg"><label>Valor a levantar (MT)</label><input type="text" id="wamt" placeholder="Ex: 500"><div class="ferr" id="ewamt"></div></div>
+        <div class="fg"><label>Confirme a sua senha</label><input type="password" id="wpass" placeholder="••••••••"><div class="ferr" id="ewpass"></div></div>
+        <button type="submit" class="btn btn-gold btn-full">Solicitar Levantamento →</button>
+      </form>
+      <div class="waitw" id="with-ok">✅ Solicitação enviada com sucesso!<br><span style="font-size:0.75rem;color:var(--muted);font-weight:400;">A transferência será processada em até 24h pelo administrador.</span></div>
+    </div>
+    <div class="foot" style="margin-top:18px;"><div class="risk">⚠️ Investimentos envolvem risco de perda de capital.</div></div>
+  </div>
+</div>
+<!-- ADMIN -->
+<div class="screen" id="s-admin">
+  <div class="topbar"><div class="lw"><div class="lm">MZ</div><span class="lt">MZ<span>investimentos</span></span></div><button class="btn btn-ghost btn-sm" onclick="doOut()">Sair</button></div>
+  <div class="content">
+    <div style="padding:18px 18px 0;"><h2 style="font-size:1.25rem;font-weight:900;">Painel Administrador</h2><p style="font-size:0.77rem;color:var(--muted);margin-top:3px;">Gestão de depósitos e levantamentos</p></div>
+    <div class="abadge">🔐 Acesso exclusivo · daksonmarcos054@gmail.com</div>
+    <div class="atabs"><div class="atab on" id="at-d" onclick="aTab('d')">Depósitos</div><div class="atab" id="at-w" onclick="aTab('w')">Levantamentos</div></div>
+    <div id="ap-d"><div class="empty"><div class="big">✅</div>Nenhum depósito pendente.</div></div>
+    <div id="ap-w" style="display:none;"><div class="empty"><div class="big">✅</div>Nenhum levantamento pendente.</div></div>
+  </div>
+</div>
+<!-- BOTTOM NAV -->
+<div class="bnav" id="bnav">
+  <div class="bni on" id="bn-dash" onclick="goDash('dash')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Início</div>
+  <div class="bni" id="bn-pricing" onclick="goDash('pricing')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Planos</div>
+  <div class="bni" id="bn-deposit" onclick="goDash('deposit')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Depositar</div>
+  <div class="bni" id="bn-with" onclick="goDash('with')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>Levantar</div>
+  <div class="bni" id="bn-admin" onclick="goDash('admin')" style="display:none;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>Admin</div>
+  <div class="bni" onclick="doOut()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Sair</div>
+</div>
+<!-- MODALS -->
+<div class="overlay" id="m-terms" onclick="closeM('terms')"><div class="modal" onclick="event.stopPropagation()"><div class="mh"><h3>Termos e Condições</h3><div class="mx" onclick="closeM('terms')">✕</div></div><p style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:16px;">Ao utilizar a MZinvestimentos, o utilizador concorda com estes termos. Os investimentos estão sujeitos à volatilidade de mercado. A plataforma não garante retornos fixos. O utilizador é responsável pelas suas decisões financeiras. Ao criar conta confirma ter 18+ anos e aceitar todos os termos.</p><button class="btn btn-gold btn-full" onclick="closeM('terms')">Entendido</button></div></div>
+<div class="overlay" id="m-privacy" onclick="closeM('privacy')"><div class="modal" onclick="event.stopPropagation()"><div class="mh"><h3>Política de Privacidade</h3><div class="mx" onclick="closeM('privacy')">✕</div></div><p style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:16px;">A MZinvestimentos protege os seus dados pessoais com criptografia de nível bancário. As informações são usadas exclusivamente para gestão de conta e processamento de transações. Não partilhamos dados sem consentimento. Pode solicitar acesso ou eliminação dos seus dados a qualquer momento.</p><button class="btn btn-gold btn-full" onclick="closeM('privacy')">Entendido</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const AE='daksonmarcos054@gmail.com';
+let CU=null,users=JSON.parse(localStorage.getItem('mz_u')||'[]'),deps=JSON.parse(localStorage.getItem('mz_d')||'[]'),withs=JSON.parse(localStorage.getItem('mz_w')||'[]'),sM='v',uF=null;
+if(!users.find(u=>u.email===AE)){users.push({name:'Administrador',email:AE,pass:'admin123',isAdmin:true,balance:0});sU();}
+function sU(){localStorage.setItem('mz_u',JSON.stringify(users));}
+function sD(){localStorage.setItem('mz_d',JSON.stringify(deps));}
+function sW(){localStorage.setItem('mz_w',JSON.stringify(withs));}
+const AUTHED=['dash','pricing','deposit','with','admin'];
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s-'+id).classList.add('active');document.getElementById('bnav').classList.toggle('show',AUTHED.includes(id));if(AUTHED.includes(id))setNav(id);window.scrollTo(0,0);}
+function goDash(id){if(!CU){toast('Faça login primeiro','err');return;}go(id);}
+function setNav(id){document.querySelectorAll('.bni').forEach(n=>n.classList.remove('on'));const e=document.getElementById('bn-'+id);if(e)e.classList.add('on');}
+function fmt(n){return n.toLocaleString('pt-MZ')+' MT';}
+function syncBal(){if(!CU)return;const u=users.find(x=>x.email===CU.email);if(!u)return;CU=u;const b=fmt(CU.balance||0);['tb1a','tb2a','tb3a','tb4a'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=b;});const db=document.getElementById('d-bal');if(db)db.textContent=b;const wb=document.getElementById('wbal');if(wb)wb.textContent=b;}
+const PLANS=[{v:100},{v:500},{v:1000,hot:true},{v:2500},{v:5000},{v:10000}];
+document.getElementById('plist').innerHTML=PLANS.map(p=>{const ret=p.v*9,disc=Math.floor(p.v*0.75);return`<div class="pc${p.hot?' hot':''}">
+${p.hot?'<div class="htag">⭐ Mais Popular</div>':''}
+<div class="pr1"><div class="piv">${fmt(p.v)}<small>Valor de entrada</small></div><div class="dv"><div class="nw">${fmt(disc)}</div><div class="dl">c/ 25% desc.</div></div></div>
+<div class="pret"><span class="prl">Retorno (900%)</span><span class="prv">+${fmt(ret)}</span></div>
+<button class="btn btn-gold btn-full btn-sm" onclick="invest(${p.v})">Investir Agora →</button></div>`;}).join('');
+function invest(amt){if(!CU){toast('Faça login para investir','err');go('login');return;}go('deposit');toast('Deposite '+fmt(amt)+' para este plano','info');}
+function doReg(e){e.preventDefault();const name=g('rn'),email=g('re'),pass=g('rp');clearE();let ok=true;if(!name){sE('rn','ern','Nome obrigatório');ok=false;}if(!vE(email)){sE('re','ere','Email inválido');ok=false;}if(pass.length<6){sE('rp','erp','Mínimo 6 caracteres');ok=false;}if(!ok)return;if(users.find(u=>u.email===email)){sE('re','ere','Email já registado');return;}users.push({name,email,pass,isAdmin:email===AE,balance:0});sU();toast('Conta criada! Faça login.','ok');setTimeout(()=>go('login'),1200);}
+function doLog(e){e.preventDefault();const email=g('le'),pass=g('lp');clearE();let ok=true;if(!vE(email)){sE('le','ele','Email inválido');ok=false;}if(!pass){sE('lp','elp','Senha obrigatória');ok=false;}if(!ok)return;const found=users.find(u=>u.email===email&&u.pass===pass);if(!found){sE('lp','elp','Email ou senha incorretos');return;}CU=found;document.getElementById('d-name').textContent=CU.name;syncBal();renderAct();const ab=document.getElementById('bn-admin');ab.style.display=CU.isAdmin?'flex':'none';if(CU.isAdmin){renderAdmD();renderAdmW();go('admin');return;}go('dash');toast('Bem-vindo, '+CU.name+'!','ok');}
+function doOut(){CU=null;go('land');document.getElementById('bnav').classList.remove('show');toast('Sessão terminada');}
+function selMeth(m){sM=m;['v','m'].forEach(x=>{document.getElementById('mc-'+x).classList.toggle('on',x===m);document.getElementById('ck-'+x).textContent=x===m?'✓':'';});}
+function handleUp(inp){if(!inp.files[0])return;uF=inp.files[0];const r=new FileReader();r.onload=ev=>{const p=document.getElementById('up-prev');p.src=ev.target.result;p.style.display='block';document.getElementById('up-txt').style.display='none';document.getElementById('up-ico').style.display='none';};r.readAsDataURL(uF);}
+function sendDep(){if(!CU){toast('Faça login primeiro','err');return;}if(!uF){toast('Selecione o comprovativo','err');return;}deps.push({id:Date.now(),type:'deposit',user:CU.email,userName:CU.name,method:sM==='v'?'Vodacom M-Pesa':'Movitel M-Pesa',date:new Date().toLocaleDateString('pt-MZ'),status:'waiting',file:uF.name});sD();document.getElementById('dep-wait').style.display='block';renderAct();if(CU.isAdmin)renderAdmD();toast('Comprovativo enviado!','ok');uF=null;document.getElementById('up-prev').style.display='none';document.getElementById('up-txt').style.display='block';document.getElementById('up-ico').style.display='block';}
+function sendWith(e){e.preventDefault();const num=g('wnum'),amt=parseFloat(g('wamt')),pass=g('wpass');clearE();let ok=true;if(!num||num.length<9){sE('wnum','ewnum','Número inválido');ok=false;}if(isNaN(amt)||amt<=0){sE('wamt','ewamt','Valor inválido');ok=false;}if(!pass){sE('wpass','ewpass','Senha obrigatória');ok=false;}if(!ok)return;const u=users.find(x=>x.email===CU.email);if(u.pass!==pass){sE('wpass','ewpass','Senha incorreta');return;}if((u.balance||0)<amt){sE('wamt','ewamt','Saldo insuficiente');return;}withs.push({id:Date.now(),type:'withdrawal',user:CU.email,userName:CU.name,phone:num,amount:amt,date:new Date().toLocaleDateString('pt-MZ'),status:'pending'});sW();document.getElementById('with-ok').style.display='block';renderAct();if(CU.isAdmin)renderAdmW();toast('Solicitação enviada!','ok');['wnum','wamt','wpass'].forEach(id=>document.getElementById(id).value='');}
+function renderAct(){if(!CU)return;const el=document.getElementById('act-list');const all=[...deps.filter(d=>d.user===CU.email),...withs.filter(w=>w.user===CU.email)].sort((a,b)=>b.id-a.id);if(!all.length){el.innerHTML='<div class="empty"><div class="big">📭</div>Nenhuma atividade ainda.<br>Faça o seu primeiro depósito!</div>';return;}const lbl={waiting:'Aguardando',pending:'Pendente',approved:'Aprovado',rejected:'Rejeitado'};const bc={waiting:'bw',pending:'bp',approved:'bap',rejected:'br'};el.innerHTML=all.map(a=>`<div class="ait"><div class="adot ${a.status}"></div><div class="ai"><div class="att">${a.type==='deposit'?'💳 Depósito via '+a.method:'💸 Levantamento · '+fmt(a.amount)}</div><div class="as">${a.date} · <span class="badge ${bc[a.status]}">${lbl[a.status]||a.status}</span></div></div></div>`).join('');}
+let cAT='d';
+function aTab(t){cAT=t;['d','w'].forEach(x=>{document.getElementById('at-'+x).classList.toggle('on',x===t);document.getElementById('ap-'+x).style.display=x===t?'block':'none';});}
+function renderAdmD(){const c=document.getElementById('ap-d');const p=deps.filter(d=>d.status==='waiting');if(!p.length){c.innerHTML='<div class="empty"><div class="big">✅</div>Nenhum depósito pendente.</div>';return;}c.innerHTML=p.map(d=>`<div class="rcard"><div class="rh"><div><div class="ru">${d.userName}</div><div class="rm">${d.user} · ${d.date}</div></div><span class="badge bw">A aguardar</span></div><div class="rd">📱 ${d.method}<br>📎 ${d.file}</div><div class="rac"><button class="bok" onclick="actD(${d.id},'approved')">✓ Aprovar</button><button class="bno" onclick="actD(${d.id},'rejected')">✕ Rejeitar</button></div></div>`).join('');}
+function actD(id,status){const d=deps.find(x=>x.id===id);if(d){d.status=status;sD();}renderAdmD();renderAct();toast(status==='approved'?'Depósito aprovado!':'Depósito rejeitado.');}
+function renderAdmW(){const c=document.getElementById('ap-w');const p=withs.filter(w=>w.status==='pending');if(!p.length){c.innerHTML='<div class="empty"><div class="big">✅</div>Nenhum levantamento pendente.</div>';return;}c.innerHTML=p.map(w=>`<div class="rcard"><div class="rh"><div><div class="ru">${w.userName}</div><div class="rm">${w.user} · ${w.date}</div></div><span class="badge bp">Pendente</span></div><div class="rd">💸 <strong>${fmt(w.amount)}</strong><br>📱 Número: ${w.phone}</div><div class="rac"><button class="bok" onclick="actW(${w.id},'approved')">✓ Transferido</button><button class="bno" onclick="actW(${w.id},'rejected')">✕ Rejeitar</button></div></div>`).join('');}
+function actW(id,status){const w=withs.find(x=>x.id===id);if(w){w.status=status;if(status==='approved'){const u=users.find(x=>x.email===w.user);if(u){u.balance=Math.max(0,(u.balance||0)-w.amount);sU();}}sW();}renderAdmW();renderAct();syncBal();toast(status==='approved'?'Levantamento aprovado! Saldo atualizado.':'Levantamento rejeitado.');}
+function openM(id){document.getElementById('m-'+id).classList.add('on');}
+function closeM(id){document.getElementById('m-'+id).classList.remove('on');}
+function g(id){return document.getElementById(id).value.trim();}
+function vE(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
+function sE(fid,eid,msg){document.getElementById(fid).classList.add('ierr');document.getElementById(eid).textContent=msg;}
+function clearE(){document.querySelectorAll('.ferr').forEach(e=>e.textContent='');document.querySelectorAll('input').forEach(i=>i.classList.remove('ierr'));}
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast on '+type;setTimeout(()=>t.className='toast',3200);}
+</script>
+</div>
+</body>
+</html>
